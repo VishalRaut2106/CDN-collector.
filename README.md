@@ -6,7 +6,7 @@
 ![Lucide React](https://img.shields.io/badge/Lucide-React-222222?style=for-the-badge&logo=lucide&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-This is a Next.js application that allows users to search for and generate CDN links for popular CSS and JavaScript libraries. The application uses the CDNJS API to search for libraries and provides a list of famous libraries for quick access.
+This is a Next.js application that allows users to search for and generate CDN links for popular CSS and JavaScript libraries. The application uses the CDNJS API to search for libraries and provides a list of famous libraries for quick access
 
 ## Features
 
