@@ -7,8 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Checkbox } from "../components/ui/checkbox"
 import { Textarea } from "../components/ui/textarea"
 
-import { Search, Copy, Check, Star } from "lucide-react"
+import { Search, Copy, Check, Star, Package, Trash2, Download } from "lucide-react"
 import { cdnLibraries } from "../lib/famous-libraries"
+import { SearchingIndicator } from "../components/ui/loading"
 
 export default function SimpleCDNGenerator() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -18,9 +19,22 @@ export default function SimpleCDNGenerator() {
   const [isLoading, setIsLoading] = useState(false)
   const [copied, setCopied] = useState(false)
 
+  // Debounced search effect
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (searchQuery.trim()) {
+        searchLibraries()
+      } else {
+        loadFamousLibraries()
+      }
+    }, 500)
+
+    return () => clearTimeout(timeoutId)
+  }, [searchQuery, cdnType])
+
   useEffect(() => {
     loadFamousLibraries()
-  }, [cdnType])
+  }, [])
 
   const loadFamousLibraries = useCallback(async () => {
     const famousLibs = []
@@ -153,6 +167,10 @@ export default function SimpleCDNGenerator() {
 
 
 
+  const clearSelection = useCallback(() => {
+    setSelectedLibraries([])
+  }, [])
+
   const handleKeyPress = useCallback((e) => {
     if (e.key === "Enter") {
       searchLibraries()
@@ -175,168 +193,237 @@ export default function SimpleCDNGenerator() {
   const typeInfo = getTypeInfo()
 
   return (
-    <div className="h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
-      <div className="h-full flex flex-col p-4 max-w-6xl mx-auto">
-
-
-        {/* Search Section */}
-        <Card className="mb-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex-shrink-0">
-          <CardContent className="p-4">
-                         <div className="flex gap-2 mb-3">
-               <Button
-                 variant={cdnType === "css" ? "default" : "outline"}
-                 onClick={() => setCdnType("css")}
-                 className="px-4 py-2"
-               >
-                 CSS
-               </Button>
-               <Button
-                 variant={cdnType === "js" ? "default" : "outline"}
-                 onClick={() => setCdnType("js")}
-                 className="px-4 py-2"
-               >
-                 JavaScript
-               </Button>
-               <Button
-                 variant={cdnType === "other" ? "default" : "outline"}
-                 onClick={() => setCdnType("other")}
-                 className="px-4 py-2"
-               >
-                 Other
-               </Button>
-             </div>
-                         <div className="flex gap-3">
-               <Input
-                 placeholder={`Search for ${cdnType.toUpperCase()} libraries...`}
-                 value={searchQuery}
-                 onChange={(e) => setSearchQuery(e.target.value)}
-                 onKeyPress={handleKeyPress}
-                 className="w-80 border border-gray-300 dark:border-gray-600"
-               />
-               <Button 
-                 onClick={searchLibraries} 
-                 disabled={isLoading} 
-                 className="px-6 bg-blue-600 hover:bg-blue-700"
-               >
-                 <Search className="w-4 h-4 mr-2" />
-                 {isLoading ? "..." : "Search"}
-               </Button>
-             </div>
-          </CardContent>
-        </Card>
-
-        {/* Results Section */}
-        {libraries.length > 0 && (
-          <Card className="mb-4 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex-1 overflow-hidden">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">
-                {typeInfo.label} ({libraries.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="space-y-1 max-h-48 overflow-y-auto px-4 pb-4 scrollbar-hide">
-                {libraries.map((library) => (
-                  <div
-                    key={library.name}
-                    className={`flex items-center space-x-3 p-2 rounded border ${
-                      library.isFamous
-                        ? "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700"
-                        : "bg-gray-50 dark:bg-gray-700/20 border-gray-200 dark:border-gray-600"
-                    }`}
-                  >
-                    <Checkbox
-                      id={library.name}
-                      checked={selectedLibraries.some((lib) => lib.name === library.name)}
-                      onCheckedChange={(checked) => handleLibraryToggle(library, checked)}
-                      className="w-4 h-4"
-                    />
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <label htmlFor={library.name} className="font-medium cursor-pointer text-sm truncate">
-                          {library.name}
-                          {library.isFamous && (
-                            <span className="ml-2 text-yellow-600">★</span>
-                          )}
-                          {library.version && (
-                            <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-600 px-1 py-0.5 rounded text-xs">
-                              v{library.version}
-                            </span>
-                          )}
-                        </label>
-                      </div>
-                      
-                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-1 font-mono">
-                        {library.fileUrl}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Selection Counter */}
-        {selectedLibraries.length > 0 && (
-          <div className="mb-3 flex-shrink-0">
-            <div className="inline-flex items-center gap-3 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded border border-gray-300 dark:border-gray-600">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                {selectedLibraries.length} librar{selectedLibraries.length === 1 ? "y" : "ies"} selected
-              </span>
-                             <div className="flex gap-2">
-                 <Button
-                   onClick={copyToClipboard}
-                   size="sm"
-                   className="bg-green-600 hover:bg-green-700 text-white"
-                 >
-                   <Copy className="w-3 h-3 mr-1" />
-                   Copy
-                 </Button>
-               </div>
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <div className="bg-white border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+              <Package className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">CDN Collector</h1>
+              <p className="text-sm text-slate-600">Find and generate CDN links for popular libraries</p>
             </div>
           </div>
-        )}
+        </div>
+      </div>
 
-        {/* Generated Tags Section */}
-        <Card className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex-1 overflow-hidden">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg">
-              Generated CDN Tags
-            </CardTitle>
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Left Column - Search & Filters */}
+          <div className="lg:col-span-1 space-y-6">
+            
+            {/* Library Type Selection */}
+            <Card className="border border-slate-200 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg text-slate-900">Library Type</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    variant={cdnType === "css" ? "default" : "outline"}
+                    onClick={() => setCdnType("css")}
+                    className={`${cdnType === "css" 
+                      ? "bg-blue-600 hover:bg-blue-700 text-white" 
+                      : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    CSS
+                  </Button>
+                  <Button
+                    variant={cdnType === "js" ? "default" : "outline"}
+                    onClick={() => setCdnType("js")}
+                    className={`${cdnType === "js" 
+                      ? "bg-blue-600 hover:bg-blue-700 text-white" 
+                      : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    JavaScript
+                  </Button>
+                  <Button
+                    variant={cdnType === "other" ? "default" : "outline"}
+                    onClick={() => setCdnType("other")}
+                    className={`${cdnType === "other" 
+                      ? "bg-blue-600 hover:bg-blue-700 text-white" 
+                      : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Other
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Search */}
+            <Card className="border border-slate-200 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg text-slate-900">Search Libraries</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="space-y-3">
+                  <Input
+                    placeholder={`Search ${cdnType.toUpperCase()} libraries...`}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    className="border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                  />
+                  <p className="text-xs text-slate-500">
+                    Search automatically triggers after you stop typing
+                  </p>
+                  <Button 
+                    onClick={searchLibraries} 
+                    disabled={isLoading || !searchQuery.trim()} 
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-300"
+                  >
+                    <Search className="w-4 h-4 mr-2" />
+                    {isLoading ? "Searching..." : "Search Now"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Selection Summary */}
             {selectedLibraries.length > 0 && (
-              <Button 
-                onClick={copyToClipboard} 
-                size="sm"
-                className="ml-auto bg-blue-600 hover:bg-blue-700"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 mr-2" />
-                    Copied!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 mr-2" />
-                    Copy
-                  </>
-                )}
-              </Button>
+              <Card className="border border-emerald-200 bg-emerald-50 shadow-sm">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-emerald-600 rounded-full flex items-center justify-center">
+                        <Check className="w-4 h-4 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-emerald-900">
+                          {selectedLibraries.length} Selected
+                        </p>
+                        <p className="text-sm text-emerald-700">
+                          {selectedLibraries.length === 1 ? "library" : "libraries"} ready to export
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      onClick={clearSelection}
+                      variant="outline"
+                      size="sm"
+                      className="border-emerald-300 text-emerald-700 hover:bg-emerald-100"
+                    >
+                      <Trash2 className="w-3 h-3 mr-1" />
+                      Clear
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             )}
-          </CardHeader>
-          <CardContent className="p-0">
-                         <Textarea
-               value={generateTags()}
-               readOnly
-               placeholder="Select libraries above to generate CDN tags..."
-               className="min-h-32 font-mono text-xs bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 border-0 resize-none h-full scrollbar-hide"
-               style={{
-                 fontFamily:
-                   'ui-monospace, SFMono-Regular, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-               }}
-             />
-          </CardContent>
-        </Card>
+          </div>
+
+          {/* Right Column - Results & Output */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* Library Results */}
+            {libraries.length > 0 && (
+              <Card className="border border-slate-200 shadow-sm">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg text-slate-900">
+                      {typeInfo.label} ({libraries.length})
+                    </CardTitle>
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <Star className="w-4 h-4 text-yellow-500" />
+                      Popular libraries
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  {isLoading ? (
+                    <SearchingIndicator />
+                  ) : (
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {libraries.map((library) => (
+                        <div
+                          key={library.name}
+                          className={`flex items-start gap-3 p-4 rounded-lg border transition-all ${
+                            selectedLibraries.some((lib) => lib.name === library.name)
+                              ? "border-blue-200 bg-blue-50"
+                              : library.isFamous
+                              ? "border-yellow-200 bg-yellow-50"
+                              : "border-slate-200 bg-white hover:bg-slate-50"
+                          }`}
+                        >
+                          <Checkbox
+                            id={library.name}
+                            checked={selectedLibraries.some((lib) => lib.name === library.name)}
+                            onCheckedChange={(checked) => handleLibraryToggle(library, checked)}
+                            className="mt-1"
+                          />
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <label htmlFor={library.name} className="font-semibold text-slate-900 cursor-pointer">
+                                {library.name}
+                              </label>
+                              {library.isFamous && (
+                                <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                              )}
+                              {library.version && (
+                                <span className="px-2 py-1 text-xs bg-slate-100 text-slate-700 rounded-full">
+                                  v{library.version}
+                                </span>
+                              )}
+                            </div>
+                            
+                            <p className="text-sm text-slate-600 font-mono break-all">
+                              {library.fileUrl}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Generated Output */}
+            <Card className="border border-slate-200 shadow-sm">
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg text-slate-900">Generated CDN Tags</CardTitle>
+                  {selectedLibraries.length > 0 && (
+                    <Button 
+                      onClick={copyToClipboard} 
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="w-4 h-4 mr-2" />
+                          Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-4 h-4 mr-2" />
+                          Copy Tags
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <Textarea
+                  value={generateTags()}
+                  readOnly
+                  placeholder="Select libraries to generate CDN tags..."
+                  className="min-h-48 font-mono text-sm bg-slate-900 text-green-400 border-slate-300 resize-none"
+                  style={{
+                    fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                  }}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
   )

@@ -1,30 +1,31 @@
-# CDN Collection Generator
+# CDN Collector
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Lucide React](https://img.shields.io/badge/Lucide-React-222222?style=for-the-badge&logo=lucide&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-This is a Next.js application that allows users to search for and generate CDN links for popular CSS and JavaScript libraries. The application uses the cdnjs API to search for libraries and provides a list of famous libraries for quick access.
+A modern, practical CDN link generator for developers. Quickly find and generate CDN links for popular CSS and JavaScript libraries with a clean, professional interface.
 
-## Features
+## ✨ Features
 
-- Search for CSS and JavaScript libraries using the cdnjs API.
-- A curated list of famous libraries for quick access.
-- Select multiple libraries and generate CDN tags for them.
-- Copy the generated tags to the clipboard.
-- Dark mode support.
+- **Smart Search**: Auto-search with debouncing as you type
+- **Curated Libraries**: 50+ popular libraries organized by category
+- **Clean Interface**: Professional design with solid colors (Blue, Emerald, Slate)
+- **Quick Selection**: Easy checkbox selection with visual feedback
+- **Instant Copy**: One-click copy to clipboard with success feedback
+- **Clear Management**: Clear all selections with one button
+- **Responsive Design**: Works perfectly on desktop and mobile
+- **Fast Performance**: Optimized loading states and smooth interactions
 
-## Tech Stack
+## 🎨 Design Principles
 
-- [Next.js](https://nextjs.org/) - React framework for building server-side rendered and static web applications.
-- [React](https://reactjs.org/) - A JavaScript library for building user interfaces.
-- [Tailwind CSS](https://tailwindcss.com/) - A utility-first CSS framework for rapid UI development.
-- [Lucide React](https://lucide.dev/) - A collection of simply designed icons for React.
-- [Geist](https://vercel.com/font) - A typeface for developers.
+- **Practical over Pretty**: Focused on developer productivity
+- **Solid Color Palette**: Blue (#1e40af), Emerald (#059669), Slate (#475569)
+- **Clean Typography**: Inter font for readability
+- **Consistent Spacing**: 8px grid system
+- **Accessible**: High contrast and keyboard navigation
 
-## Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
 
@@ -34,73 +35,85 @@ This is a Next.js application that allows users to search for and generate CDN l
 ### Installation
 
 1. Clone the repository:
-
 ```bash
 git clone https://github.com/VishalRaut2106/CDN-collector.git
-```
-
-2. Navigate to the project directory:
-
-```bash
 cd CDN-collector
 ```
 
-3. Install the dependencies:
-
+2. Install dependencies:
 ```bash
 npm install
 ```
 
-### Running the Application
-
-To run the application in development mode, use the following command:
-
+3. Start development server:
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
+Open [http://localhost:3000](http://localhost:3000) to see the application.
 
-## Available Scripts
+## 📚 Library Categories
 
-- `npm run dev`: Runs the application in development mode.
-- `npm run build`: Builds the application for production.
-- `npm run start`: Starts the production server.
-- `npm run lint`: Lints the code using ESLint.
+### CSS Frameworks
+- Bootstrap, Tailwind CSS, Bulma, Materialize, Foundation
 
-## Project Structure
+### Animation Libraries  
+- Animate.css, AOS, Hover.css, GSAP, Lottie
+
+### JavaScript Frameworks
+- React, Vue, Angular, Svelte
+
+### Utility Libraries
+- jQuery, Lodash, Axios, Moment.js, Day.js
+
+### UI Components
+- Swiper, Prism.js, Chart.js, D3.js
+
+### Icons & Fonts
+- Font Awesome, Material Icons, Google Fonts
+
+## 🛠 Tech Stack
+
+- **Framework**: [Next.js 14](https://nextjs.org/) - React framework with App Router
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework  
+- **Icons**: [Lucide React](https://lucide.dev/) - Beautiful & consistent icons
+- **Font**: [Geist](https://vercel.com/font) - Modern typeface for developers
+- **API**: [cdnjs API](https://cdnjs.com/api) - Library search and metadata
+
+## 📁 Project Structure
 
 ```
-.
-├── app
-│   ├── globals.css
-│   ├── layout.jsx
-│   └── page.jsx
-├── components
-│   └── ui
-│       ├── button.jsx
-│       ├── card.jsx
-│       ├── checkbox.jsx
-│       ├── input.jsx
-│       └── textarea.jsx
-├── lib
-│   └── famous-libraries.js
-├── public
-├── .gitignore
-├── jsconfig.json
-├── LICENSE
-├── next.config.js
-├── package.json
-├── postcss.config.js
-├── README.md
-└── tailwind.config.js
+├── app/
+│   ├── globals.css          # Global styles and animations
+│   ├── layout.jsx           # Root layout component
+│   └── page.jsx             # Main application page
+├── components/ui/           # Reusable UI components
+│   ├── button.jsx           # Button component
+│   ├── card.jsx             # Card container component
+│   ├── checkbox.jsx         # Checkbox input component
+│   ├── input.jsx            # Text input component
+│   ├── loading.jsx          # Loading states component
+│   └── textarea.jsx         # Textarea component
+├── lib/
+│   └── famous-libraries.js  # Curated library list
+└── public/                  # Static assets
 ```
 
-- **`/app`**: Contains the main application files, including the layout and the main page.
-- **`/components/ui`**: Contains the reusable UI components used throughout the application.
-- **`/lib`**: Contains the list of famous libraries.
-- **`/public`**: Contains the static assets of the application.
+## 🎯 Usage
 
-## License
+1. **Select Library Type**: Choose between CSS, JavaScript, or Other
+2. **Search Libraries**: Type to search or browse curated popular libraries
+3. **Select Libraries**: Check the libraries you want to include
+4. **Copy Tags**: Click "Copy Tags" to copy all CDN links to clipboard
+5. **Clear Selection**: Use "Clear" button to start over
+
+## 🔧 Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+
+## 📄 License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
